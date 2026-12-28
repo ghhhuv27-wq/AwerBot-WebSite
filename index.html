@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AwerBot: бот для Geometry Dash на Android</title>
-<link href="https://googleapis.com" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Russo+One&display=swap" rel="stylesheet">
+
 <style>
 :root{--bg:#161744;--panel:#20205a;--cyan:#6fd4ff;--pink:#e3a6ff;--gold:#ffcf6b;--text:#eef0ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -35,41 +36,69 @@ code{background:#0d0e30;padding:2px 6px;border-radius:5px;word-break:break-all}
 .timer-ms{font-size:0.55em;color:var(--cyan)}
 </style>
 </head>
+
 <body>
 <main>
+
 <img src="logo.png" alt="Логотип AwerBot" onerror="this.remove()">
+
 <h1>AwerBot</h1>
+
 <p>Бот для Geometry Dash 2.2081 на Android: записывает ваши клики, повторяет их и делает видео прохождения.</p>
-<svg class="wave" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34H70V6H150V34H200V6H320V34H370V6H420V34H480V6H540V34H600"/></svg>
+
+<svg class="wave" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 34H70V6H150V34H200V6H320V34H370V6H420V34H480V6H540V34H600"/>
+</svg>
 
 <div class="timer-box" id="timer-box">
   <div class="timer-label" id="timer-label">До релиза AwerBot</div>
   <div class="timer-val" id="timer">10:00<span class="timer-ms">.000</span></div>
 </div>
 
+<!-- DOWNLOAD -->
+
 <div id="downloads">
   <a class="btn" href="awer.gdbot.geode" download>Скачать AwerBot</a>
-  <small>Нужен Geode 5.11.2. Версия для arm64.</small>
-
-  <a class="btn btn-alt" href="AwerBot-android32.geode" download="awer.gdbot.geode">Android 32 бит (бета)</a>
-  <small>Не проверено, рендер не работает. Файл сразу сохранится как <code>awer.gdbot.geode</code> — напишите в <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok @awerlolopgd</a>, как запустилось.</small>
+  <small>Нужен Geode 5.11.2. Поддерживаются Android32 и Android64.</small>
 </div>
+
+<!-- CHANGELOG -->
+
+<h2>Что нового в AwerBot v1.0.1</h2>
+
+<details open>
+  <summary>Список изменений</summary>
+  <ul>
+    <li><b>TPS Bypass:</b> исправлена работа обхода ограничения TPS.</li>
+    <li><b>Macros:</b> исправлена работа макросов.</li>
+    <li><b>AutoClicker:</b> добавлена возможность задавать пользовательское числовое значение.</li>
+  </ul>
+</details>
 
 <p style="margin-top:20px">💬 Готовые макросы из видео, помощь с установкой и баг-репорты: <a href="https://discord.gg" target="_blank" rel="noopener"><b>наш Discord-сервер</b></a>.</p>
 
+<!-- DEVICE CHECK -->
+
 <h2>64 или 32 бита?</h2>
+
 <button class="btn" id="check" type="button">Проверить мой телефон</button>
+
 <p id="result" aria-live="polite"></p>
+
 <small>Если не определилось: установите CPU-Z и откройте вкладку System. <code>arm64-v8a</code> или <code>aarch64</code> означает 64 бита, <code>armeabi-v7a</code> означает 32 бита.</small>
+
 <details>
 <summary>Проверить через Termux</summary>
 <p>Вставьте команду в Termux:</p>
 <p><code>getprop ro.product.cpu.abi</code></p>
 <p><b>arm64-v8a</b>: 64 бита. <b>armeabi-v7a</b>: 32 бита.</p>
 </details>
+
+<!-- TIMER AND DEVICE SCRIPT -->
+
 <script>
 (() => {
-  // Целевое время: сегодня (25 декабря 2026) 17:00:00 по времени GMT+09:00
+  // Целевое время: 25 декабря 2026, 17:00 GMT+09:00
   const releaseTime = new Date('2026-12-25T17:00:00+09:00').getTime();
   const timerEl = document.getElementById('timer');
   const labelEl = document.getElementById('timer-label');
@@ -77,12 +106,14 @@ code{background:#0d0e30;padding:2px 6px;border-radius:5px;word-break:break-all}
 
   function updateTimer() {
     const diff = releaseTime - Date.now();
+
     if (diff <= 0) {
       labelEl.textContent = 'Статус';
-      timerEl.innerHTML = 'AwerBot ВЫШЕЛ! 🔥';
+      timerEl.textContent = 'AwerBot ВЫШЕЛ! 🔥';
       boxEl.style.borderColor = 'var(--gold)';
       return;
     }
+
     const mins = Math.floor(diff / 60000);
     const secs = Math.floor((diff % 60000) / 1000);
     const ms = diff % 1000;
@@ -92,50 +123,121 @@ code{background:#0d0e30;padding:2px 6px;border-radius:5px;word-break:break-all}
     const msStr = String(ms).padStart(3, '0');
 
     timerEl.innerHTML = `${mStr}:${sStr}<span class="timer-ms">.${msStr}</span>`;
+
     requestAnimationFrame(updateTimer);
   }
+
   requestAnimationFrame(updateTimer);
 })();
 
 document.getElementById('check').onclick = async () => {
   const out = document.getElementById('result');
+
   if (!/Android/i.test(navigator.userAgent)) {
     out.textContent = 'Откройте этот сайт на Android-телефоне.';
     return;
   }
+
   let bits = '';
+
   try {
-    const d = await navigator.userAgentData.getHighEntropyValues(['bitness']);
-    bits = d.bitness;
+    if (navigator.userAgentData) {
+      const d = await navigator.userAgentData.getHighEntropyValues(['bitness']);
+      bits = d.bitness;
+    }
   } catch (e) {}
+
   if (!bits) {
     const p = navigator.platform || '';
+
     if (/aarch64|arm64/i.test(p)) bits = '64';
     else if (/armv7/i.test(p)) bits = '32';
   }
-  out.textContent = bits === '64' ? 'Похоже, у вас 64 бита: качайте основную версию.'
-    : bits === '32' ? 'Похоже, у вас 32 бита: качайте бета-версию.'
+
+  out.textContent =
+    bits === '64' ? 'Похоже, у вас 64 бита: скачивайте AwerBot.'
+    : bits === '32' ? 'Похоже, у вас 32 бита: скачивайте AwerBot.'
     : 'Браузер скрывает разрядность. Проверьте через CPU-Z (см. ниже).';
 };
 </script>
 
+<!-- INSTALLATION -->
+
 <h2>Установка</h2>
+
 <ol>
 <li>Скачайте файл <code>awer.gdbot.geode</code>.</li>
-<li>Установите через лаунчер Geode (вкладка <b>Installed</b> → кнопка с файлом сверху) или переместите файл в <code>Android/media/(папка лаунчера Geode)/game/geode/mods/</code></li>
+<li>Установите через лаунчер Geode (вкладка <b>Installed</b> → кнопка с файлом сверху) или переместите файл в <code>Android/media/(папка лаунчера Geode)/game/geode/mods/</code>.</li>
 <li>Перезапустите игру.</li>
 <li>Зайдите на уровень и нажмите фиолетовую кнопку <b>AB</b>.</li>
 </ol>
 
+<!-- MENU PREVIEW -->
+
 <h2>Как выглядит меню</h2>
-<svg viewBox="345 60 992 600" role="img" aria-label="Эскиз меню AwerBot: слева Macro и ClickBot, справа настройки" style="width:100%;font-family:sans-serif;font-weight:700"><rect x="348" y="64" width="986" height="592" rx="8" fill="#181c48"/><path d="M840 88V632" stroke="#46589c" stroke-width="5"/><rect x="370" y="97" width="455" height="274" rx="12" fill="#11153a"/><rect x="370" y="380" width="455" height="257" rx="12" fill="#11153a"/><rect x="856" y="106" width="455" height="531" rx="12" fill="#11153a"/><text x="596" y="132" font-size="26" fill="#ff3030" text-anchor="middle">Macro</text><text x="496" y="234" font-size="18" fill="#fff" text-anchor="middle">Record</text><text x="698" y="234" font-size="18" fill="#fff" text-anchor="middle">Play</text><rect x="472" y="160" width="48" height="48" rx="8" fill="#07071a"/><rect x="674" y="160" width="48" height="48" rx="8" fill="#07071a"/><rect x="425.0" y="256" width="66" height="46" rx="6" fill="#999"/><text x="458" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Save</text><rect x="564.0" y="256" width="66" height="46" rx="6" fill="#999"/><text x="597" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Load</text><rect x="702.0" y="256" width="70" height="46" rx="6" fill="#999"/><text x="737" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Clear</text><rect x="431" y="311" width="333" height="54" rx="12" fill="#0a0d28"/><text x="597" y="346" font-size="20" fill="#aaa" text-anchor="middle">File name (.awer)</text><text x="596" y="414" font-size="26" fill="#ff3030" text-anchor="middle">ClickBot</text><text x="415" y="474" font-size="34" fill="#fff" text-anchor="middle">◀</text><text x="781" y="474" font-size="34" fill="#fff" text-anchor="middle">▶</text><text x="597" y="471" font-size="20" fill="#fff" text-anchor="middle">Default</text><rect x="427" y="507" width="48" height="48" rx="8" fill="#07071a"/><text x="451" y="545" font-size="44" fill="#fff" text-anchor="middle">✓</text><text x="530" y="538" font-size="18" fill="#fff" text-anchor="middle">Enable</text><text x="623" y="540" font-size="34" fill="#ff3030" text-anchor="middle">−</text><text x="697" y="538" font-size="18" fill="#fff" text-anchor="middle">100%</text><text x="769" y="540" font-size="34" fill="#ff3030" text-anchor="middle">+</text><rect x="454.0" y="572" width="84" height="46" rx="6" fill="#999"/><text x="496" y="603" font-size="23" fill="#c4123c" text-anchor="middle">Rescan</text><rect x="670.0" y="572" width="58" height="46" rx="6" fill="#999"/><text x="699" y="603" font-size="23" fill="#c4123c" text-anchor="middle">Test</text><text x="908" y="148" font-size="30" fill="#ff3030" text-anchor="middle">&lt;</text><text x="1081" y="145" font-size="26" fill="#ff3030" text-anchor="middle">Render (FFmpeg)</text><text x="1260" y="148" font-size="30" fill="#ff3030" text-anchor="middle">&gt;</text><text x="1082" y="178" font-size="18" fill="#9bf" text-anchor="middle">[3/3]</text><text x="886" y="232" font-size="19" fill="#fff" text-anchor="start">Render Video</text><rect x="1226" y="201" width="48" height="48" rx="8" fill="#07071a"/><text x="886" y="286" font-size="19" fill="#fff" text-anchor="start">1080p Quality</text><rect x="1226" y="255" width="48" height="48" rx="8" fill="#07071a"/><text x="886" y="340" font-size="19" fill="#fff" text-anchor="start">Record Audio</text><rect x="1226" y="309" width="48" height="48" rx="8" fill="#07071a"/><rect x="880" y="380" width="408" height="84" rx="12" fill="#0a0d28"/><text x="1083" y="416" font-size="18" fill="#bcdcff" text-anchor="middle">Out: Renders-AwerBot</text><text x="1083" y="442" font-size="18" fill="#bcdcff" text-anchor="middle">720p 60fps MP4</text><rect x="1008.0" y="489" width="150" height="46" rx="6" fill="#999"/><text x="1083" y="520" font-size="23" fill="#c4123c" text-anchor="middle">Check FFmpeg</text><rect x="992.0" y="561" width="182" height="46" rx="6" fill="#999"/><text x="1083" y="592" font-size="23" fill="#c4123c" text-anchor="middle">Download FFmpeg</text></svg>
+
+<svg viewBox="345 60 992 600" role="img" aria-label="Эскиз меню AwerBot: слева Macro и ClickBot, справа настройки" style="width:100%;font-family:sans-serif;font-weight:700">
+<rect x="348" y="64" width="986" height="592" rx="8" fill="#181c48"/>
+<path d="M840 88V632" stroke="#46589c" stroke-width="5"/>
+<rect x="370" y="97" width="455" height="274" rx="12" fill="#11153a"/>
+<rect x="370" y="380" width="455" height="257" rx="12" fill="#11153a"/>
+<rect x="856" y="106" width="455" height="531" rx="12" fill="#11153a"/>
+<text x="596" y="132" font-size="26" fill="#ff3030" text-anchor="middle">Macro</text>
+<text x="496" y="234" font-size="18" fill="#fff" text-anchor="middle">Record</text>
+<text x="698" y="234" font-size="18" fill="#fff" text-anchor="middle">Play</text>
+<rect x="472" y="160" width="48" height="48" rx="8" fill="#07071a"/>
+<rect x="674" y="160" width="48" height="48" rx="8" fill="#07071a"/>
+<rect x="425" y="256" width="66" height="46" rx="6" fill="#999"/>
+<text x="458" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Save</text>
+<rect x="564" y="256" width="66" height="46" rx="6" fill="#999"/>
+<text x="597" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Load</text>
+<rect x="702" y="256" width="70" height="46" rx="6" fill="#999"/>
+<text x="737" y="287" font-size="23" fill="#c4123c" text-anchor="middle">Clear</text>
+<rect x="431" y="311" width="333" height="54" rx="12" fill="#0a0d28"/>
+<text x="597" y="346" font-size="20" fill="#aaa" text-anchor="middle">File name (.awer)</text>
+<text x="596" y="414" font-size="26" fill="#ff3030" text-anchor="middle">ClickBot</text>
+<text x="415" y="474" font-size="34" fill="#fff" text-anchor="middle">◀</text>
+<text x="781" y="474" font-size="34" fill="#fff" text-anchor="middle">▶</text>
+<text x="597" y="471" font-size="20" fill="#fff" text-anchor="middle">Default</text>
+<rect x="427" y="507" width="48" height="48" rx="8" fill="#07071a"/>
+<text x="451" y="545" font-size="44" fill="#fff" text-anchor="middle">✓</text>
+<text x="530" y="538" font-size="18" fill="#fff" text-anchor="middle">Enable</text>
+<text x="623" y="540" font-size="34" fill="#ff3030" text-anchor="middle">−</text>
+<text x="697" y="538" font-size="18" fill="#fff" text-anchor="middle">100%</text>
+<text x="769" y="540" font-size="34" fill="#ff3030" text-anchor="middle">+</text>
+<rect x="454" y="572" width="84" height="46" rx="6" fill="#999"/>
+<text x="496" y="603" font-size="23" fill="#c4123c" text-anchor="middle">Rescan</text>
+<rect x="670" y="572" width="58" height="46" rx="6" fill="#999"/>
+<text x="699" y="603" font-size="23" fill="#c4123c" text-anchor="middle">Test</text>
+<text x="908" y="148" font-size="30" fill="#ff3030" text-anchor="middle">&lt;</text>
+<text x="1081" y="145" font-size="26" fill="#ff3030" text-anchor="middle">Render (FFmpeg)</text>
+<text x="1260" y="148" font-size="30" fill="#ff3030" text-anchor="middle">&gt;</text>
+<text x="1082" y="178" font-size="18" fill="#9bf" text-anchor="middle">[3/3]</text>
+<text x="886" y="232" font-size="19" fill="#fff">Render Video</text>
+<rect x="1226" y="201" width="48" height="48" rx="8" fill="#07071a"/>
+<text x="886" y="286" font-size="19" fill="#fff">1080p Quality</text>
+<rect x="1226" y="255" width="48" height="48" rx="8" fill="#07071a"/>
+<text x="886" y="340" font-size="19" fill="#fff">Record Audio</text>
+<rect x="1226" y="309" width="48" height="48" rx="8" fill="#07071a"/>
+<rect x="880" y="380" width="408" height="84" rx="12" fill="#0a0d28"/>
+<text x="1083" y="416" font-size="18" fill="#bcdcff" text-anchor="middle">Out: Renders-AwerBot</text>
+<text x="1083" y="442" font-size="18" fill="#bcdcff" text-anchor="middle">720p 60fps MP4</text>
+<rect x="1008" y="489" width="150" height="46" rx="6" fill="#999"/>
+<text x="1083" y="520" font-size="23" fill="#c4123c" text-anchor="middle">Check FFmpeg</text>
+<rect x="992" y="561" width="182" height="46" rx="6" fill="#999"/>
+<text x="1083" y="592" font-size="23" fill="#c4123c" text-anchor="middle">Download FFmpeg</text>
+</svg>
+
 <ul>
 <li><b>Слева сверху</b>: макросы (запись, повтор, сохранение).</li>
 <li><b>Слева снизу</b>: ClickBot.</li>
 <li><b>Справа</b>: настройки, страницы листаются стрелками &lt; и &gt;. На эскизе открыта страница Render.</li>
 </ul>
 
+<!-- USAGE -->
+
 <h2>Как пользоваться</h2>
+
 <details open>
 <summary>Записать и повторить макрос</summary>
 <ol>
@@ -145,6 +247,7 @@ document.getElementById('check').onclick = async () => {
 <li>Другой макрос выбирается кнопкой <b>Load</b>. Поддерживаются .awer и .txt.</li>
 </ol>
 </details>
+
 <details>
 <summary>Звуки кликов (ClickBot)</summary>
 <ol>
@@ -153,6 +256,7 @@ document.getElementById('check').onclick = async () => {
 <li>Громкость меняется кнопками − и +.</li>
 </ol>
 </details>
+
 <details>
 <summary>Дополнительные функции</summary>
 <ul>
@@ -161,6 +265,7 @@ document.getElementById('check').onclick = async () => {
 <li><b>SpeedHack</b>: замедляет или ускоряет игру.</li>
 </ul>
 </details>
+
 <details>
 <summary>Сделать видео со звуком (бета)</summary>
 <ol>
@@ -172,12 +277,16 @@ document.getElementById('check').onclick = async () => {
 </ol>
 </details>
 
+<!-- TROUBLESHOOTING -->
+
 <h2>Если что-то не работает</h2>
+
 <ul>
 <li>Мода нет в игре: проверьте папку и версию Geode.</li>
 <li>Ошибка FFmpeg: скачайте его ещё раз и посмотрите <code>ffmpeg.log</code> рядом с видео.</li>
 <li>Макрос сбивается: выключите SpeedHack и TPS Bypass, начните уровень с начала.</li>
 </ul>
+
 </main>
 </body>
 </html>
